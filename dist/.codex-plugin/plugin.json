@@ -1,0 +1,21 @@
+{
+  "name": "memgraph",
+  "version": "0.3.1-b",
+  "description": "MemGraph for Codex · 本地个人与项目记忆图谱、自动召回和待审收件箱",
+  "license": "MIT",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "hooks": "./hooks/hooks.json",
+  "interface": {
+    "displayName": "MemGraph · 个人记忆图谱",
+    "shortDescription": "跨会话召回项目约定、决策理由和实践经验，审核新记忆。",
+    "category": "Productivity",
+    "brandColor": "#F4511B",
+    "logo": "./assets/logo.svg",
+    "defaultPrompt": [
+      "打开我的个人记忆图谱",
+      "查看待审核的记忆和冲突",
+      "回顾当前项目的决策和相关经验"
+    ]
+  }
+}

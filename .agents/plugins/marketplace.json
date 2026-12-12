@@ -1,0 +1,20 @@
+{
+  "name": "memgraph-local",
+  "interface": {
+    "displayName": "MemGraph"
+  },
+  "plugins": [
+    {
+      "name": "memgraph",
+      "source": {
+        "source": "local",
+        "path": "./dist"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

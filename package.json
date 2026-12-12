@@ -1,0 +1,31 @@
+{
+  "name": "codex-memgraph",
+  "version": "0.3.1-b",
+  "description": "MemGraph for Codex · 本地个人与项目记忆图谱、自动召回和待审收件箱",
+  "license": "MIT",
+  "type": "module",
+  "keywords": [
+    "codex",
+    "mcp",
+    "mcp-app",
+    "graph-rag",
+    "memory",
+    "knowledge-graph",
+    "ai-agent"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/ext-apps": "^1.0.1",
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.4"
+  }
+}

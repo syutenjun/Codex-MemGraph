@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "memgraph": {
+      "command": "node",
+      "args": [
+        "./mcp-server.mjs"
+      ],
+      "cwd": ".",
+      "env_vars": [
+        "CODEX_HOME",
+        "MEMGRAPH_DATA_DIR"
+      ]
+    }
+  }
+}

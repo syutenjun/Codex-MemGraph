@@ -10,6 +10,9 @@ call codex plugin marketplace add .
 if errorlevel 1 goto failed
 call codex plugin add memgraph@memgraph-local
 if errorlevel 1 goto failed
+node scripts\sidebar.mjs --pin
+if errorlevel 1 echo Sidebar setup was skipped. You can retry with node scripts\sidebar.mjs --pin
+echo Restart the desktop app to load the sidebar.
 echo MemGraph installed. Open a new local chat and review the two MemGraph hooks in Settings or /hooks.
 popd
 pause

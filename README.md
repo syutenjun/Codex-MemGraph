@@ -36,6 +36,19 @@ codex plugin add memgraph@memgraph-local
 
 从 0.1.0、0.2.0、0.3.0 或 0.3.1 升级时，将新版解压到原安装目录，重新运行安装命令或 `install.cmd`，再检查两个 Hook 的信任状态。原有图谱可直接使用。
 
+### 固定到桌面端侧栏
+
+Windows 安装器会尝试把 MemGraph 的「个人记忆」固定到左侧导航栏。固定工具需要带 `node:sqlite` 的 Node.js 22.13 或更高版本。它只修改当前本地账号在 `$CODEX_HOME/.codex-global-state.sqlite` 中的侧栏显示偏好。该格式属于桌面端内部实现，客户端升级或账号同步可能影响显示。
+
+如果安装时桌面端尚未发现插件，可先在 PowerShell 中打开一次图谱。图谱加载后，完整退出桌面端，在项目目录执行固定命令，再重新打开桌面端。
+
+```powershell
+Start-Process 'codex://plugins/memgraph@memgraph-local/app/open_memory_graph'
+node scripts/sidebar.mjs --pin
+```
+
+运行 `node scripts/sidebar.mjs --status` 查看本地偏好，运行 `node scripts/sidebar.mjs --unpin` 撤销固定。多个本地账号、已有同步布局或固定位置已满时，请在客户端中管理侧栏。
+
 ## 第一次使用
 
 1. 在项目中说「请记住，本仓库以后必须用 npm 安装依赖。」

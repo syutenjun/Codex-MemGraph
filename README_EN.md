@@ -32,6 +32,19 @@ Review and trust the MemGraph `SessionStart` and `UserPromptSubmit` hooks in des
 
 To upgrade from 0.1.0, 0.2.0, 0.3.0 or 0.3.1, extract the release over the original installation folder, rerun the installer and review both hooks. The existing graph works directly with 0.3.1b.
 
+### Pin the desktop sidebar entry
+
+The Windows installer attempts to pin the local MemGraph app, labeled **个人记忆**. This step requires Node.js 22.13 or later with `node:sqlite`. It changes the local sidebar visibility preference in `$CODEX_HOME/.codex-global-state.sqlite`. This is an internal desktop setting. Client updates and synced account layouts can affect it.
+
+If the desktop app has not discovered the plugin yet, open the graph once with the PowerShell command below. After the graph loads, quit the desktop app, run the pin command from the repository, and reopen the desktop app.
+
+```powershell
+Start-Process 'codex://plugins/memgraph@memgraph-local/app/open_memory_graph'
+node scripts/sidebar.mjs --pin
+```
+
+Use `node scripts/sidebar.mjs --status` to check the local preference and `node scripts/sidebar.mjs --unpin` to remove it. Manage pins in the desktop client if there are multiple local profiles, a synced layout, or no free slots.
+
 ## Try it
 
 Tell Codex “Remember to always use pnpm in this repo.” Ask to review pending memories for the current project and approve the suggestion. Start another chat in that repository and ask how to install dependencies. An MCP Apps client can open the interactive graph. The CLI can use `memory_search`, `memory_stats` and `memory_review`.

@@ -21,7 +21,7 @@ The demo uses synthetic data, including 1,000 experience records. Select a topic
 
 ## Install
 
-Use Node.js 20 or later and a Codex CLI with plugin support. Keep the extracted folder in a stable location. On Windows, run `install.cmd`. On any supported platform, you can run these commands from the repository root.
+Download `Codex-MemGraph-0.3.2.zip` from [GitHub Releases](https://github.com/syutenjun/Codex-MemGraph/releases/latest). Use Node.js 20 or later and a Codex CLI with plugin support. Keep the extracted folder in a stable location. On Windows, run `install.cmd`. On any supported platform, you can run these commands from the repository root.
 
 ```sh
 codex plugin marketplace add .
@@ -30,7 +30,7 @@ codex plugin add memgraph@memgraph-local
 
 Review and trust the MemGraph `SessionStart` and `UserPromptSubmit` hooks in desktop Settings or the CLI's `/hooks`. Open a new local chat.
 
-To upgrade from 0.1.0, 0.2.0, 0.3.0 or 0.3.1, extract the release over the original installation folder, rerun the installer and review both hooks. The existing graph works directly with 0.3.1b.
+To upgrade, extract the release over the original installation folder, rerun the installer and review both hooks. You can keep using your existing graph.
 
 ### Pin the desktop sidebar entry
 

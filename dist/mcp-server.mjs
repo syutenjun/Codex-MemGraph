@@ -31225,7 +31225,7 @@ function loadAppHtml() {
 }
 var server = new McpServer({
   name: "memgraph",
-  version: "0.3.1-b"
+  version: "0.3.2"
 });
 N3(
   server,

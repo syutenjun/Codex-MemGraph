@@ -77,7 +77,7 @@ function loadAppHtml() {
 
 const server = new McpServer({
   name: 'memgraph',
-  version: '0.3.1-b',
+  version: '0.3.2',
 });
 
 // 1. Register MCP App UI HTML resource

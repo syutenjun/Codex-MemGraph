@@ -242,7 +242,7 @@ const el = {
 };
 
 // MCP Apps SDK setup
-const app = new App({ name: 'memgraph', version: '0.3.1-b' }, {});
+const app = new App({ name: 'memgraph', version: '0.3.2' }, {});
 
 for (const icon of document.querySelectorAll('[data-icon]')) {
   icon.innerHTML = iconSvg(icon.dataset.icon);

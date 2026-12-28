@@ -23,7 +23,7 @@ MemGraph 在本机保存个人偏好和项目约定。新对话、用户发消�
 
 ## 安装
 
-需要 Node.js 20 或更高版本，以及支持 `codex plugin` 的 Codex CLI。请把完整目录保存在固定位置，本地插件市场会引用该目录。
+从 [GitHub Releases](https://github.com/syutenjun/Codex-MemGraph/releases/latest) 下载 `Codex-MemGraph-0.3.2.zip`。需要 Node.js 20 或更高版本，以及支持 `codex plugin` 的 Codex CLI。请把完整目录保存在固定位置，本地插件市场会引用该目录。
 
 **Windows** 下解压后双击 `install.cmd`。也可以在 Windows、macOS 或 Linux 的项目根目录运行以下命令。
 
@@ -34,7 +34,7 @@ codex plugin add memgraph@memgraph-local
 
 在桌面端的设置中打开 **Hooks**，或在 Codex CLI 输入 `/hooks`，查看并信任 MemGraph 的 `SessionStart` 和 `UserPromptSubmit`。二者都运行插件包中的 `hook.mjs`。启动新的本地对话。
 
-从 0.1.0、0.2.0、0.3.0 或 0.3.1 升级时，将新版解压到原安装目录，重新运行安装命令或 `install.cmd`，再检查两个 Hook 的信任状态。原有图谱可直接使用。
+从旧版升级时，将新版解压到原安装目录，重新运行安装命令或 `install.cmd`，再检查两个 Hook 的信任状态。原有图谱可直接使用。
 
 ### 固定到桌面端侧栏
 

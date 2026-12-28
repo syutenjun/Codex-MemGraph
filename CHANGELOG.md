@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.2
+
+- Added a desktop sidebar shortcut for the memory graph. The Windows installer tries to pin it, and the sidebar tool can check or undo the pin.
+- Animated the six dot-matrix illustrations, graph links and transitions. Dashboard animations pause during input and review, and the interface respects the system's reduced motion preference.
+- Added an animated walkthrough to both READMEs using a simulated project with 1,000 experience records.
+
 ## 0.3.1b
 
 - Unified dark and light surfaces, kept dot-matrix graphics for the wordmark, illustrations and large counts, and switched small controls to line icons.

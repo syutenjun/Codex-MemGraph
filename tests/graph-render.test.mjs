@@ -38,8 +38,15 @@ async function launch(baseline) {
   }
   class Element extends EventTarget {
     children = [];
+    dataset = {};
     style = {};
-    classList = { add() {}, remove() {}, toggle() {}, contains: () => false };
+    classList = {
+      names: new Set(),
+      add(name) { this.names.add(name); },
+      remove(name) { this.names.delete(name); },
+      toggle(name, on = !this.contains(name)) { on ? this.add(name) : this.remove(name); },
+      contains(name) { return this.names.has(name); },
+    };
     firstElementChild = {};
     lastElementChild = {};
     set innerHTML(value) { this.markup = value; this.children = []; }
@@ -160,6 +167,25 @@ test('1,000 memories and 5,000 edges render only the open level, page and focuse
   assert.equal(leaves.children[0]['data-topic'], 'windows');
   dom['graph-up'].click();
   assert.equal(hubs.children.length, 6);
+});
+
+test('graph entrance follows navigation and hover follows only the associated branch', async () => {
+  const { dom, window, search } = await launch();
+  const entering = () => dom.viewport.classList.contains('is-entering');
+  dom['btn-network'].click();
+  assert.equal(entering(), true);
+  window.dispatchEvent(new Event('resize'));
+  assert.equal(entering(), false);
+  const branches = dom['layer-hub-links'].children;
+  const topic = dom['layer-memory-nodes'].children[0];
+  topic.dispatchEvent(new Event('mouseenter'));
+  assert.deepEqual(branches.filter(p => p.classList.contains('is-linked')), [branches.at(-1)]);
+  topic.dispatchEvent(new Event('mouseleave'));
+  assert.equal(branches.at(-1).classList.contains('is-linked'), false);
+  topic.click();
+  assert.equal(entering(), true);
+  await search();
+  assert.equal(entering(), false);
 });
 
 test('a project decision can show global evidence and its old version without exposing another project', async () => {

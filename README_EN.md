@@ -5,13 +5,13 @@
 MemGraph stores personal preferences and project conventions locally. Review suggestions, resolve conflicting instructions, and explore related memories in the graph. Automatic recall runs when a session starts, after compaction, and when you submit a prompt.
 
 <p align="center">
-  <img src="docs/screenshots/dashboard.png" alt="Dashboard with counts and topic previews for six memory categories" width="74%" />
-  <img src="docs/screenshots/sidebar.png" alt="Two-column dashboard in a narrow Codex sidebar" width="23%" />
+  <img src="docs/screenshots/motion.gif" alt="From the animated dashboard to experience topics, related memories and the review inbox" width="72%" />
+  <img src="docs/screenshots/sidebar.png" alt="Two-column dashboard in a narrow Codex sidebar" width="24%" />
 </p>
 
-## Screenshots
+## Preview
 
-The example project contains 1,000 synthetic experience records. Select a topic to explore memories and direct links, or use the list to search across records.
+The demo uses synthetic data, including 1,000 experience records. Select a topic to explore memories and direct links, or use the list to search across records. [View the static dashboard](docs/screenshots/dashboard.png)
 
 | Explore topics | Search the list |
 | --- | --- |

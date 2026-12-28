@@ -7,13 +7,13 @@
 MemGraph 在本机保存个人偏好和项目约定。新对话、用户发消息和上下文压缩后，Codex 可以自动召回相关记忆。打开图谱即可查看来源、审核候选项、纠正冲突或编辑记忆。
 
 <p align="center">
-  <img src="docs/screenshots/dashboard.png" alt="六维总览显示各类记忆数量和主题摘要" width="74%" />
-  <img src="docs/screenshots/sidebar.png" alt="Codex 窄侧栏中的双列总览" width="23%" />
+  <img src="docs/screenshots/motion.gif" alt="从六维点阵总览进入经验主题，查看记忆关联并打开待审收件箱" width="72%" />
+  <img src="docs/screenshots/sidebar.png" alt="Codex 窄侧栏中的双列总览" width="24%" />
 </p>
 
 ## 界面预览
 
-下面的示例项目有 1,000 条经验。点击主题查看记忆和直接关系，也可以在列表中搜索。截图使用模拟数据。
+演示使用模拟数据，包含 1,000 条经验。点击主题查看记忆和直接关系，也可以在列表中搜索。[查看静态总览](docs/screenshots/dashboard.png)
 
 | 从主题进入图谱 | 在列表中检索 |
 | --- | --- |

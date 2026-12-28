@@ -8,17 +8,22 @@ const glyphs = {
   9: [38, 73, 73, 73, 62],
 };
 
-// One SVG path per intensity keeps the number of elements independent of dot count.
+// Pack LEDs that move together into the same path, including the static text.
 function display(width, height, paint, label) {
   const paths = new Map();
-  const dot = (x, y, tone = 'lit') => {
+  const dot = (x, y, tone = 'lit', part = '', phase = 0) => {
     const point = `M${Math.round(x * 10) / 10} ${Math.round(y * 10) / 10}h0`;
-    paths.set(tone, (paths.get(tone) || '') + point);
+    const key = `${tone} ${part} ${phase}`;
+    if (!paths.has(key)) paths.set(key, { tone, part, phase, d: '' });
+    paths.get(key).d += point;
   };
-  paint(dot);
-  const body = [...paths].map(([tone, d]) => `<path class="led-${tone}" d="${d}"/>`).join('');
+  const overlay = paint(dot) || '';
+  const body = [...paths.values()].map(({ tone, part, phase, d }) => {
+    const delay = phase ? ` style="--phase:${phase}"` : '';
+    return `<path class="led-${tone}${part ? ' ' + part : ''}"${delay} d="${d}"/>`;
+  }).join('');
   const name = label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"';
-  return `<svg ${name} viewBox="0 0 ${width} ${height}" fill="none" stroke="currentColor" stroke-linecap="round">${body}</svg>`;
+  return `<svg ${name} viewBox="0 0 ${width} ${height}" fill="none" stroke="currentColor" stroke-linecap="round">${body}${overlay}</svg>`;
 }
 
 export function matrixText(value) {
@@ -57,83 +62,92 @@ export function iconSvg(name) {
   return `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`;
 }
 
-function ring(dot, cx, cy, r, n, tone, start = 0, end = n) {
+function ring(dot, cx, cy, r, n, tone, start = 0, end = n, part) {
   for (let i = start; i < end; i++) {
     const a = i * 2 * Math.PI / n;
-    dot(cx + Math.cos(a) * r, cy + Math.sin(a) * r, tone);
+    dot(cx + Math.cos(a) * r, cy + Math.sin(a) * r, tone, part);
   }
 }
 
 const artwork = {
   workflow(dot) {
     for (let x = -25; x <= 25; x++) {
-      const h = Math.round(1 + 9 * Math.exp(-((x + 8) ** 2) / 22) + 6 * Math.exp(-((x - 9) ** 2) / 36));
-      const levels = Math.round(h * Math.abs(Math.cos(x * 0.47)));
+      const h = 1 + 10 * Math.exp(-((x + 7) ** 2) / 34) + 7 * Math.exp(-((x - 10) ** 2) / 43);
+      const levels = Math.round(h * (.32 + .68 * Math.abs(Math.cos(x * .46))));
+      const tone = x >= -12 && x <= -3 ? 'hot' : 'lit';
       for (let y = -levels; y <= levels; y++) {
-        dot(120 + x * 4.4, 58 + y * 4.6, x >= -12 && x <= -4 ? 'hot' : Math.abs(y) > 2 ? 'soft' : 'lit');
+        const fixed = Math.abs(y) <= levels * .32;
+        const phase = Math.round((x + 25) / 2 + Math.abs(y) * .55) % 10;
+        dot(120 + x * 4.4, 58 + y * 4.4, tone, fixed ? '' : 'wave', fixed ? 0 : phase);
       }
     }
   },
   user(dot) {
-    ring(dot, 120, 58, 47, 60, 'soft');
-    ring(dot, 120, 58, 41.5, 56, 'lit');
+    ring(dot, 120, 58, 48, 64, 'dim');
+    ring(dot, 120, 58, 42.5, 56, 'lit');
     for (const side of [-1, 1]) {
-      for (let y = -1; y <= 1; y++) {
-        for (let x = 0; x < 2; x++) dot(120 + side * (13 + x * 4.6), 49 + y * 4.6, 'hot');
+      for (let y = -1.5; y <= 1.5; y++) {
+        for (let x = 0; x < 2; x++) dot(120 + side * (13 + x * 4.6), 49 + y * 4.6, 'hot', 'eyes');
       }
-      for (let i = -2; i <= 2; i++) dot(120 + 53 * side, 58 + 5 * i, 'hot');
+      for (let i = -2; i <= 2; i++) dot(120 + 54 * side, 58 + 5 * i, 'hot');
     }
-    ring(dot, 120, 56, 23, 32, 'lit', 4, 13);
+    ring(dot, 120, 55, 23, 32, 'lit', 4, 13, 'smile');
   },
   project(dot) {
     for (let layer = 0; layer < 3; layer++) {
       const top = 9 + layer * 20;
+      const part = ['plate-top', '', 'plate-base'][layer];
       for (const side of [-1, 1]) {
         for (let i = 0; i < 12; i++) {
           const color = layer === 1 ? 'hot' : side === 1 ? 'soft' : 'lit';
-          if (!layer || i > 4) dot(120 + side * i * 5, top + i * 2.4, color);
-          dot(120 + side * (12 - i) * 5, top + (12 + i) * 2.4, color);
+          if (!layer || i > 4) dot(120 + side * i * 5, top + i * 2.4, color, part);
+          dot(120 + side * (12 - i) * 5, top + (12 + i) * 2.4, color, part);
         }
       }
-      dot(120, top + 57.6, layer === 1 ? 'hot' : 'lit');
+      dot(120, top + 57.6, layer === 1 ? 'hot' : 'lit', part);
     }
     for (let x = -8; x <= 8; x++) {
       for (let y = -4; y <= 4; y++) {
-        if (Math.abs(x) + Math.abs(y * 2) <= 8) dot(120 + x * 5, 38 + y * 5, 'dim');
+        if (Math.abs(x) + Math.abs(y * 2) <= 8) dot(120 + x * 5, 38 + y * 5, 'dim', 'plate-top');
       }
     }
   },
   correction(dot) {
     for (let r = 38; r <= 48; r += 5) {
-      ring(dot, 120, 58, r, 48, 'lit', -12, 17);
-      ring(dot, 120, 58, r, 48, 'dim', 17, 25);
-      ring(dot, 120, 58, r, 48, 'hot', 25, 36);
+      ring(dot, 120, 58, r, 52, 'lit', -13, 19, 'dial');
+      ring(dot, 120, 58, r, 52, 'dim', 19, 28, 'dial');
+      ring(dot, 120, 58, r, 52, 'hot', 28, 39, 'dial');
     }
     for (let i = 0; i <= 10; i++) {
-      dot(101 + i * 3.7, 58 + (i < 3 ? i : 6 - i) * 3.7, 'hot');
-      dot(101 + i * 3.7, 63 + (i < 3 ? i : 6 - i) * 3.7, 'hot');
+      const y = 57 + (i < 3 ? i : 6 - i) * 3.7;
+      dot(101 + i * 3.7, y, 'hot', 'check');
+      dot(101 + i * 3.7, y + 5, 'hot', 'check');
     }
   },
   decision(dot) {
-    ring(dot, 49, 58, 9, 12, 'lit');
-    for (let i = 0; i <= 8; i++) dot(63 + 5 * i, 58);
+    ring(dot, 36, 58, 10, 14, 'lit');
+    for (let i = 0; i <= 10; i++) dot(51 + 5 * i, 58);
+    let route = 'M36 58H101';
     for (const dir of [0, 1, -1]) {
-      const tone = dir === -1 ? 'hot' : 'soft';
-      for (let i = 1; i <= 16; i++) {
-        const t = Math.min(1, i / 10);
-        dot(103 + i * 5, 58 + dir * 36 * t * t * (3 - 2 * t), tone);
+      for (let i = 1; i <= 18; i++) {
+        const t = Math.min(1, i / 12);
+        const x = 101 + i * 5;
+        const y = 58 + dir * 36 * t * t * (3 - 2 * t);
+        dot(x, y, dir === -1 ? 'hot' : 'dim');
+        if (dir === -1) route += `L${x} ${y.toFixed(1)}`;
       }
-      ring(dot, 197, 58 + dir * 36, 9, 12, tone);
+      ring(dot, 206, 58 + dir * 36, 10, 14, dir === -1 ? 'hot' : 'soft');
     }
-    ring(dot, 197, 22, 4.3, 6, 'hot');
-    dot(197, 22, 'hot');
+    ring(dot, 206, 22, 4.7, 6, 'hot', 0, 6, 'target');
+    dot(206, 22, 'hot', 'target');
+    return `<path class="led-hot signal" pathLength="1" d="${route}H206"/>`;
   },
   experience(dot) {
     ring(dot, 120, 48, 31, 42, 'lit', 7, 36);
     for (const side of [-1, 1]) {
       for (let i = 0; i <= 2; i++) dot(120 + side * (15 - i * 2), 75 + i * 4.4);
-      for (let i = 0; i < 4; i++) dot(120 + side * (13 - i * 3), 46 + i * 4, 'hot');
-      for (let i = 0; i < 5; i++) dot(120 + side * 4, 62 + i * 4.7, 'hot');
+      for (let i = 0; i < 4; i++) dot(120 + side * (13 - i * 3), 46 + i * 4, 'hot', 'filament');
+      for (let i = 0; i < 5; i++) dot(120 + side * 4, 62 + i * 4.7, 'hot', 'filament');
     }
     for (let i = -2; i <= 2; i++) {
       dot(120 + i * 5, 90);
@@ -141,7 +155,11 @@ const artwork = {
       if (Math.abs(i) < 2) dot(120 + i * 5, 102, 'soft');
     }
     for (let i = -4; i <= 0; i++) {
-      for (let r = 41; r <= 47; r += 6) ring(dot, 120, 48, r, 8, 'hot', i, i + 1);
+      const angle = i * Math.PI / 4;
+      for (let j = 0; j < 3; j++) {
+        const r = 39 + j * 5;
+        dot(120 + r * Math.cos(angle), 52 + r * Math.sin(angle), 'hot', 'rays', j);
+      }
     }
   },
 };

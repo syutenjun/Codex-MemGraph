@@ -249,7 +249,7 @@ for (const icon of document.querySelectorAll('[data-icon]')) {
 }
 el.btnInfo.innerHTML = matrixText('MEMGRAPH');
 el.panels.innerHTML = HUB_SPECS.map(({ id, label }, i) => `
-  <button type="button" class="mg-panel" id="panel-${id}" data-panel="${id}">
+  <button type="button" class="mg-panel" id="panel-${id}" data-panel="${id}" style="--index:${i}">
     <span class="mg-panel-head" aria-hidden="true">
       <span>0${i + 1}</span> ${id.toUpperCase()}
       ${iconSvg('arrowUpRight')}
@@ -285,7 +285,11 @@ function renderDashboard() {
     const more = examples[1] ? `<span class="mg-panel-more"> / ${escapeHtml(examples[1].title)}</span>` : '';
     document.getElementById(`panel-summary-${id}`).innerHTML = summary + more;
     document.getElementById(`panel-${id}`).setAttribute('aria-label', `${label}，${count} 条记忆`);
-    document.getElementById(`panel-count-${id}`).innerHTML = matrixText(count);
+    const counter = document.getElementById(`panel-count-${id}`);
+    if (counter.dataset.count !== String(count)) {
+      counter.dataset.count = String(count);
+      counter.innerHTML = matrixText(count);
+    }
   }
 }
 
@@ -936,6 +940,13 @@ function computeNodeLayout(scene) {
   scene.bounds = bounds;
 }
 
+function drawBranch(target, d, name, opacity = 1) {
+  const path = svgEl('path', { d, class: name, pathLength: 1, opacity });
+  el.layerHubLinks.appendChild(path);
+  target.addEventListener('mouseenter', () => path.classList.add('is-linked'));
+  target.addEventListener('mouseleave', () => path.classList.remove('is-linked'));
+}
+
 function drawOverview(scene) {
   renderCoreNode();
   const hubPositions = {};
@@ -944,14 +955,11 @@ function drawOverview(scene) {
     const enabled = ui.visibleCategories.has(hub.id);
     const count = scene.counts[hub.id];
     const topics = scene.topics[hub.id];
-    el.layerHubLinks.appendChild(svgEl('path', {
-      d: organicCurvePath(0, 0, x, y, idx % 2 ? -11 : 11),
-      class: 'mg-hub-link', opacity: enabled ? '1' : '0.25',
-    }));
     const hg = svgEl('g', {
       class: 'mg-hub-group', 'data-category': hub.id,
       transform: `translate(${x}, ${y})`, opacity: enabled ? '1' : '0.35',
     });
+    drawBranch(hg, organicCurvePath(0, 0, x, y, idx % 2 ? -11 : 11), 'mg-hub-link', enabled ? 1 : .25);
     hg.appendChild(svgEl('circle', { cx: 0, cy: 0, r: 36, class: 'mg-hub-circle' }));
     hg.appendChild(buildHubIcon(hub.id));
     const lbl = svgEl('text', { x: 0, y: 8, class: 'mg-hub-label' });
@@ -971,13 +979,11 @@ function drawOverview(scene) {
     });
     el.layerHubs.appendChild(hg);
   });
-  for (const node of scene.items) {
+  scene.items.forEach((node, i) => {
     const hp = hubPositions[node.category];
     const pos = ui.nodePositions.get(node.id ?? node);
-    el.layerHubLinks.appendChild(svgEl('path', {
-      d: organicCurvePath(hp.x, hp.y, pos.x, pos.y, 12), class: 'mg-leaf-link',
-    }));
-  }
+    drawBranch(el.layerMemoryNodes.children[i], organicCurvePath(hp.x, hp.y, pos.x, pos.y, 12), 'mg-leaf-link');
+  });
 }
 
 function drawConstellation(scene) {
@@ -990,12 +996,10 @@ function drawConstellation(scene) {
   count.textContent = `${scene.count} 条记忆`;
   group.appendChild(count);
   el.layerHubs.appendChild(group);
-  for (const node of scene.items) {
+  scene.items.forEach((node, i) => {
     const point = ui.nodePositions.get(node.id ?? node);
-    el.layerHubLinks.appendChild(svgEl('path', {
-      d: constellationPath(point, scene.area), class: 'mg-branch',
-    }));
-  }
+    drawBranch(el.layerMemoryNodes.children[i], constellationPath(point, scene.area), 'mg-branch');
+  });
 }
 
 function drawTopic(topic, pos) {
@@ -1029,9 +1033,12 @@ function renderGraph(fit = false) {
   if (ui.viewMode !== 'graph') return;
   ui.hoveredNodeId = null;
   hideNodeTooltip();
+  // Refreshes, resizing and drag completion rebuild the SVG but keep the same page.
+  const entering = ui.page.kind !== 'search' && (ui.scene?.page !== ui.page || el.stage.classList.contains('hidden'));
   syncViews();
   if (ui.page.kind === 'dashboard') return renderDashboard();
-  const scene = ui.scene = graphScene();
+  el.viewport.classList.toggle('is-entering', entering);
+  const scene = ui.scene = { ...graphScene(), page: ui.page };
   computeNodeLayout(scene);
   renderNavigation(scene);
   el.layerCore.innerHTML = '';
@@ -1043,9 +1050,7 @@ function renderGraph(fit = false) {
     el.emptyHint.textContent = ui.page.kind === 'search' ? '当前范围内没有匹配的记忆'
       : ui.page.kind === 'overview' ? '在下方输入框记录第一条记忆' : '当前范围内暂无记忆';
   }
-  if (ui.page.kind === 'overview') drawOverview(scene);
-  else if (scene.root) drawConstellation(scene);
-  updateEdgeHighlights(ui.selectedNodeId);
+  updateEdgeHighlights(ui.selectedNodeId, entering);
   for (const node of scene.items) {
     const pos = ui.nodePositions.get(node.id ?? node);
     if (node.nodes) {
@@ -1108,7 +1113,7 @@ function renderGraph(fit = false) {
     ng.addEventListener('mouseenter', (ev) => {
       if (activeNodeDrag) return;
       ui.hoveredNodeId = node.id;
-      updateEdgeHighlights(node.id);
+      updateEdgeHighlights(node.id, true);
       showNodeTooltip(node, ev);
     });
     ng.addEventListener('mousemove', (ev) => {
@@ -1136,6 +1141,8 @@ function renderGraph(fit = false) {
 
     el.layerMemoryNodes.appendChild(ng);
   }
+  if (ui.page.kind === 'overview') drawOverview(scene);
+  else if (scene.root) drawConstellation(scene);
   const { width, height } = graphArea();
   if (fit || width !== ui.page.width || height !== ui.page.height) fitGraphToView();
   ui.page.width = width;
@@ -1143,7 +1150,7 @@ function renderGraph(fit = false) {
 }
 
 // Only the semantic layer changes on hover. The other layers keep their event targets.
-function updateEdgeHighlights(focusId) {
+function updateEdgeHighlights(focusId, trace = false) {
   el.layerSemanticEdges.innerHTML = '';
   if (ui.edgeMode === 'hidden') return;
   const edges = ui.edgeMode === 'all' ? ui.state.edges : ui.incident.get(focusId) || [];
@@ -1159,6 +1166,10 @@ function updateEdgeHighlights(focusId) {
     });
     el.layerSemanticEdges.appendChild(path);
     if (!incident) continue;
+    if (trace) {
+      path.setAttribute('pathLength', '1');
+      if (edge.target === focusId) path.classList.add('is-incoming');
+    }
     const label = svgEl('text', {
       x: (s.x + t.x) / 2, y: (s.y + t.y) / 2 - 7, class: 'mg-edge-label',
     });
